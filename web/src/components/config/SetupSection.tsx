@@ -31,20 +31,20 @@ export function SetupSection() {
     setBusy(true);
     setResult(undefined);
     try {
-      const response = key.trim()
-        ? await configApi.connectPersonalModel(key.trim(), model.trim())
+      const submittedKey = key.trim();
+      const response = submittedKey
+        ? await configApi.connectPersonalModel(submittedKey, model.trim())
         : await configApi.testPersonalModel();
       if (!response.ok) {
         setResult({ ok: false, message: response.error ?? 'OpenRouter did not respond. Check the key and model, then try again.' });
         return;
       }
+      if (submittedKey) {
+        setAccount((current) => current && { ...current, active: true, hasKey: true, defaultModel: response.model });
+      }
       setKey('');
       setResult({ ok: true, message: `Verified a reply using ${response.model}.` });
-      await Promise.all([
-        configApi.personalModel().then(setAccount),
-        refresh(),
-        useStore.getState().checkAuth(),
-      ]);
+      await Promise.all([refresh(), useStore.getState().checkAuth()]);
     } catch (error) {
       setResult({ ok: false, message: (error as Error).message });
     } finally {
