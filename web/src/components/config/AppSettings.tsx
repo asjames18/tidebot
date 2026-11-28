@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { LlmProvider, ShaderStyle, Toolkit } from '@shared/types';
 import { BotAvatarFor } from '../../avatar/BotAvatar';
 import { configApi, type ComputerDetails } from '../../lib/configApi';
-import { api } from '../../lib/api';
+import { api, ApiError } from '../../lib/api';
 import { desktopUpdateChecker } from '../../lib/desktop';
 import { relativeShort } from '../../lib/time';
 import { useConfigUI, type AppSection, type Theme } from '../../configStore';
@@ -1144,9 +1144,11 @@ function AppsSection() {
   useEffect(() => { configApi.connectedApps().then((r) => setApps(r.connectedApps ?? [])).catch(() => setApps([])); }, [version]);
   useEffect(() => {
     let active = true;
-    api.systemStatus()
-      .then((status) => { if (active) setCanManageStudio(status.canManageStudio); })
-      .catch(() => { if (active) setCanManageStudio('unavailable'); });
+    configApi.personalModel()
+      .then(({ canManageStudio }) => { if (active) setCanManageStudio(canManageStudio === true); })
+      .catch((error: unknown) => {
+        if (active) setCanManageStudio(error instanceof ApiError && error.status === 403 ? false : 'unavailable');
+      });
     return () => { active = false; };
   }, []);
   const openApps = () => {
