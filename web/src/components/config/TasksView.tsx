@@ -185,7 +185,10 @@ export function TasksView() {
   }, [filter]);
 
   const nonRoomBots = useMemo(() => bots.filter((b) => b.kind !== 'room'), [bots]);
-  const effectiveBotId = targetBotId || (nonRoomBots.some((b) => b.id === selectedId) ? selectedId! : nonRoomBots[0]?.id ?? '');
+  const defaultBotId = nonRoomBots.find((b) => b.id === selectedId)?.id ?? nonRoomBots[0]?.id ?? '';
+  const effectiveBotId = targetBotId
+    ? nonRoomBots.find((b) => b.id === targetBotId)?.id ?? ''
+    : defaultBotId;
 
   const byId = useMemo(() => new Map(bots.map((b) => [b.id, b])), [bots]);
   const counts = useMemo(
@@ -311,7 +314,7 @@ export function TasksView() {
                 aria-label="New task title"
                 style={{ flex: 1 }}
               />
-              {nonRoomBots.length > 1 && (
+              {(nonRoomBots.length > 1 || targetBotId !== '') && (
                 <select
                   className="text-input"
                   value={effectiveBotId}
@@ -319,12 +322,13 @@ export function TasksView() {
                   aria-label="Assign task to Operator"
                   style={{ width: 'auto', minWidth: 130 }}
                 >
+                  {!effectiveBotId && <option value="" disabled>Choose an Operator</option>}
                   {nonRoomBots.map((b) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
                 </select>
               )}
-              <button type="submit" className="cfg-btn cfg-btn--primary" disabled={!newTitle.trim() || adding}>
+              <button type="submit" className="cfg-btn cfg-btn--primary" disabled={!newTitle.trim() || !effectiveBotId || adding}>
                 {adding ? 'Adding…' : <><Icon name="plus" size={12} /> Add Task</>}
               </button>
             </form>
