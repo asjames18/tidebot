@@ -697,7 +697,7 @@ Two different things can be wrong, and they have different fixes: the **model pr
 
 That is the model provider, not Composio. When a turn fails, the chat shows a red notice starting `Something went wrong: …` with the provider's own error message, and the run is marked failed (`server/src/agent/loop.ts`). If no model is configured at all, the run fails with `No model was available for this run.`
 
-Diagnose it with the built-in test — Settings → Model → **Test Connection** (studio key) or **Test saved key** (your personal OpenRouter key). The test sends a short "Ping from TideBot" to the configured provider and model, saves any pending key/model edits first, and reports the provider's error with your key replaced by `[redacted]` (`server/src/agent/llm.ts`, `checkConnection`). A passing test means the key, provider, and model all work; a failing test means one of them does not, and the error is the place to start.
+In **Settings → Models & OpenRouter**, use **Test Saved Connection** for the studio key or **Test saved key** for your personal OpenRouter key. Save any edits before testing them. The test sends a short "Ping from TideBot" using the saved key, provider, and model. If the provider reports an error, TideBot displays it with the key replaced by `[redacted]` (`server/src/agent/llm.ts`, `checkConnection`).
 
 Common causes, in the order to check them:
 
@@ -706,7 +706,7 @@ Common causes, in the order to check them:
 3. **Wrong model ID.** `The provider returned no reply. Try another model.` usually means the model ID is wrong for that provider or the model cannot answer this call. Pick an ID from the model list in Settings or from `docs/model-cookbook.md`.
 4. **Custom provider base URL.** A custom provider needs a reachable base URL; an invalid one is rejected when you save it. `http://localhost:…` works for local servers such as Ollama — see `docs/local-model.md`.
 5. **Billing / rate limit at the provider.** The test error is the provider's own message (for example an OpenRouter 402 for no credits, or a 429). Fix it on the provider's dashboard, not in TideBot — TideBot has no way to add credits or raise a limit.
-6. **Personal vs studio key.** If the studio key works (Test Connection passes) but your own chats fail, the problem is your personal key — test it with **Test saved key** in the personal OpenRouter section instead.
+6. **Personal OpenRouter settings.** If the studio connection test passes and your own chats fail, use **Test saved key** in the personal OpenRouter section to check your key and model.
 
 ### "Composio could not verify this key" or apps stop working
 

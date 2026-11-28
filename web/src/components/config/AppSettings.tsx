@@ -536,10 +536,6 @@ function ModelsSection() {
     setTesting(true);
     setStatusMsg(null);
     try {
-      // Save any pending inputs first so the test uses them
-      if (openrouterKey.trim() || customApiKey.trim() || xaiKey.trim() || defaultModel !== llmConfig?.defaultModel || provider !== llmConfig?.provider || customBaseUrl.trim() !== (llmConfig?.customBaseUrl ?? '')) {
-        if (!await save()) return;
-      }
       const res = await configApi.testLlm();
       if (res.ok) {
         setStatusMsg({ ok: true, text: `Connected to ${res.model} (${res.latencyMs}ms): "${res.reply}"` });
@@ -817,7 +813,7 @@ function ModelsSection() {
               {saving ? 'Saving…' : 'Save Configuration'}
             </button>
             <button type="button" className="cfg-btn cfg-btn--secondary" disabled={testing || saving} onClick={() => void testConn()}>
-              {testing ? 'Pinging Model…' : 'Test Connection'}
+              {testing ? 'Pinging Model…' : 'Test Saved Connection'}
             </button>
           </div>
 
