@@ -9,6 +9,7 @@ export function SetupSection() {
   const refresh = useConfigUI((s) => s.loadLlmConfig);
   const config = useConfigUI((s) => s.llmConfig);
   const [account, setAccount] = useState<Awaited<ReturnType<typeof configApi.personalModel>>>();
+  const [accountLoadAttempt, setAccountLoadAttempt] = useState(0);
   const [key, setKey] = useState('');
   const [model, setModel] = useState('');
   const [busy, setBusy] = useState(false);
@@ -23,27 +24,27 @@ export function SetupSection() {
       if (active) { setAccount(value); setModel(value.defaultModel); }
     }).catch((error: Error) => { if (active) setResult({ ok: false, message: error.message }); });
     return () => { active = false; };
-  }, []);
+  }, [accountLoadAttempt]);
 
   const connect = async () => {
     if (busy) return;
     setBusy(true);
     setResult(undefined);
     try {
-      const response = key.trim()
-        ? await configApi.connectPersonalModel(key.trim(), model.trim())
+      const submittedKey = key.trim();
+      const response = submittedKey
+        ? await configApi.connectPersonalModel(submittedKey, model.trim())
         : await configApi.testPersonalModel();
       if (!response.ok) {
         setResult({ ok: false, message: response.error ?? 'OpenRouter did not respond. Check the key and model, then try again.' });
         return;
       }
+      if (submittedKey) {
+        setAccount((current) => current && { ...current, active: true, hasKey: true, defaultModel: response.model });
+      }
       setKey('');
       setResult({ ok: true, message: `Verified a reply using ${response.model}.` });
-      await Promise.all([
-        configApi.personalModel().then(setAccount),
-        refresh(),
-        useStore.getState().checkAuth(),
-      ]);
+      await Promise.all([refresh(), useStore.getState().checkAuth()]);
     } catch (error) {
       setResult({ ok: false, message: (error as Error).message });
     } finally {
@@ -76,6 +77,14 @@ export function SetupSection() {
         </button>
       </form>}
       {result && <p className={`byom-status ${result.ok ? 'is-ok' : 'is-err'}`} role={result.ok ? 'status' : 'alert'}>{result.message}</p>}
+      {!account && (result ? (
+        <button className="cfg-btn cfg-btn--secondary" type="button" onClick={() => {
+          setResult(undefined);
+          setAccountLoadAttempt((attempt) => attempt + 1);
+        }}>
+          Retry OpenRouter settings
+        </button>
+      ) : <p className="cfg-row__sub" role="status">Loading OpenRouter settings…</p>)}
     </section>
     <section className="cfg-section">
       <h2 className="cfg-section__label">{account?.canInvite ? 'Local or shared model' : 'Studio model'}</h2>
