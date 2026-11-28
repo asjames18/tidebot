@@ -52,7 +52,18 @@ export function SignIn() {
       if (inviteMode) await api.acceptInvite(checked.invite, checked.password, checked.name);
       else if (mode === 'local') await api.createLocalAccount(checked.email, checked.password, checked.name);
       else await api.passwordLogin(checked.email, checked.password, checked.name);
-      if (!await checkAuth()) throw new Error('TideBot could not load your session. Try signing in again.');
+      if (!await checkAuth()) {
+        if (creating && mountedRef.current) {
+          setMode('signin');
+          setInvite('');
+          setShowPassword(false);
+          if (inviteMode) setEmail('');
+          throw new Error(inviteMode
+            ? 'Account created. Sign in with the email address that received the invite.'
+            : 'Account created. Sign in to continue.');
+        }
+        throw new Error('TideBot could not load your session. Try signing in again.');
+      }
     } catch (err) {
       if (mountedRef.current) {
         setError((err as Error).message);
