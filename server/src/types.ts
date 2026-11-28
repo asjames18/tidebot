@@ -215,6 +215,24 @@ export interface LiveState {
 export interface Routine {
   id: string; botId: string; name: string; prompt: string; schedule: string; timezone: string;
   enabled: boolean; nextRunAt: number | null; lastRunAt: number | null; description: string;
+  lastRunState?: AgentRunState | null;
+  lastRunSummary?: string | null;
+  lastRunId?: string | null;
+}
+
+export interface RoutineDryRunResult {
+  ok: boolean;
+  dryRun: true;
+  routineId: string;
+  botId: string;
+  name: string;
+  kind: 'cron' | 'event';
+  schedule: string;
+  timezone: string;
+  enabled: boolean;
+  nextRunAt: number | null;
+  promptPreview: string;
+  warnings: string[];
 }
 
 export interface Task { id: string; botId: string; title: string; state: 'working' | 'needs_input' | 'done'; note: string; updatedAt: number }
@@ -256,6 +274,16 @@ export interface LlmConfigPublic {
   hasOrgoKey?: boolean;
   orgoKeyHint?: string;
   isConfigured: boolean;
+}
+
+/** First-run wizard resume state (plan §2.2), served by GET /api/setup/status. */
+export interface SetupStatus {
+  modelConfigured: boolean;
+  provider: LlmProvider;
+  defaultModel: string;
+  hasOperator: boolean;
+  hasCompletedRun: boolean;
+  setupComplete: boolean;
 }
 
 export interface ModelInfo {
