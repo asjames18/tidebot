@@ -353,9 +353,7 @@ back into the input):
           )}
 ```
 
-Wire the key into `save()` (send only when non-empty, clear the input after a
-successful save, like the other keys) and into the `testConn()` dirty check so
-Test Connection saves a freshly pasted key first:
+Wire the key into `save()`. Send it only when non-empty and clear the input after a successful save. **Test Saved Connection** uses the saved provider settings.
 
 ```tsx
       if (openrouterKey.trim()) payload.openrouterKey = openrouterKey.trim();
@@ -369,10 +367,6 @@ Test Connection saves a freshly pasted key first:
       setCustomApiKey('');
       setXaiKey('');
       setGroqKey('');
-```
-
-```tsx
-      if (openrouterKey.trim() || customApiKey.trim() || xaiKey.trim() || groqKey.trim() || defaultModel !== llmConfig?.defaultModel || provider !== llmConfig?.provider || customBaseUrl.trim() !== (llmConfig?.customBaseUrl ?? '')) {
 ```
 
 ## Step 6 — Test
@@ -447,8 +441,7 @@ npm run typecheck && npm run build && npm test
 1. Start the server and studio (`npm run dev -w server`, `npm run dev -w web`).
 2. Open Settings → Models & OpenRouter and pick the **Groq** card.
 3. Paste a real Groq key (`gsk_…` from console.groq.com/keys) and save.
-4. **Test Connection** — you should get a reply naming the Groq model and its
-   latency. Then send a chat message and confirm it streams.
+4. Click **Test Saved Connection** and check the reply for the Groq model name and latency. Then send a chat message and confirm it streams.
 
 This step needs a real key and was not run in the sandbox (no key there); the
 test in Step 6 pins everything that can be pinned without a network call.
