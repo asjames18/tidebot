@@ -10,6 +10,8 @@ Thanks for helping make TideBot better! This guide covers what you need to know 
 - **UI/UX**: shader presets, keyboard flow improvements, accessibility.
 - **Triage**: reproducing issues, confirming fixes, labeling.
 
+Looking for a place to start? Browse open issues labeled [`good first issue`](https://github.com/asjames18/tidebot/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/asjames18/tidebot/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22). A `good first issue` here is scoped to a small, self-contained change with clear acceptance criteria and local verification steps. Before starting work on an issue, leave a short comment on it to claim it so others know it is being worked on.
+
 ## Development setup
 
 Prerequisites: **Node.js ≥ 22.22.3** and npm. No other services required — data lives in a local SQLite database.
